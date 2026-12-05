@@ -92,5 +92,6 @@ namespace LotusLib
 		void decompress(const FileNode& entry, uint8_t* outData) const;
 		void readRaw(const FileNode& entry, uint8_t* outData) const;
 		bool _isTOCValid() const;
+		uint8_t* getCommonHeaderBuffer(const FileNode& entry, std::vector<uint8_t>& largeBuffer) const;
 	};
 }

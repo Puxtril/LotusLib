@@ -247,12 +247,11 @@ PackageSplit::readCommonHeader(const FileNode& entry) const
 
 	m_state->tocTree.initialize();
 
-	if (entry.len > static_cast<int32_t>(m_commonheaderScratch->buf.size()))
-		m_commonheaderScratch->buf.resize(entry.len);
+	std::vector<uint8_t> largeBuffer;
+	uint8_t* data = getCommonHeaderBuffer(entry, largeBuffer);
+	decompress(entry, data);
 
-	decompress(entry, m_commonheaderScratch->buf.data());
-
-	auto reader = BinaryReader::BufferedSlice(m_commonheaderScratch->buf.data(), entry.len);
+	auto reader = BinaryReader::BufferedSlice(data, entry.len);
 	return commonHeaderRead(reader, m_game);
 }
 
@@ -266,13 +265,26 @@ PackageSplit::readCommonHeaderFormat(const FileNode& entry) const
 
 	m_state->tocTree.initialize();
 
-	if (entry.len > static_cast<int32_t>(m_commonheaderScratch->buf.size()))
-		m_commonheaderScratch->buf.resize(entry.len);
+	std::vector<uint8_t> largeBuffer;
+	uint8_t* data = getCommonHeaderBuffer(entry, largeBuffer);
+	decompress(entry, data);
 
-	decompress(entry, m_commonheaderScratch->buf.data());
-
-	auto reader = BinaryReader::BufferedSlice(m_commonheaderScratch->buf.data(), entry.len);
+	auto reader = BinaryReader::BufferedSlice(data, entry.len);
 	return commonHeaderReadFormat(reader, m_game);
+}
+
+uint8_t*
+PackageSplit::getCommonHeaderBuffer(const FileNode& entry, std::vector<uint8_t>& largeBuffer) const
+{
+	// Nearly all H files are tiny (99.9% < 256KB), but a few are tens of MB.
+	// Decompress those into a temporary buffer so the reusable scratch doesn't stay that large.
+	constexpr int32_t maxRetainedLen = 0x40000;
+	if (entry.len > maxRetainedLen)
+	{
+		largeBuffer.resize(entry.len);
+		return largeBuffer.data();
+	}
+	return m_commonheaderScratch->get(entry.len);
 }
 
 void

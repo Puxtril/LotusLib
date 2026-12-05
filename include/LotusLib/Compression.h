@@ -5,14 +5,23 @@
 #include "lzf.h"
 #include "oodle/oodle2.h"
 
+#include <algorithm>
+#include <cstring>
 #include <fstream>
+#include <vector>
 
 namespace LotusLib::Impl {
 
 	struct CompressionScratch
 	{
 		std::vector<uint8_t> buf;
-		CompressionScratch(): buf(0x40000) {}
+
+		uint8_t* get(size_t len)
+		{
+			if (buf.size() < len)
+				buf.resize(len);
+			return buf.data();
+		}
 	};
 
 	class Compression
@@ -47,6 +56,7 @@ namespace LotusLib::Impl {
 		static std::tuple<uint32_t, uint32_t> getDarkSectorBlockLens(uint8_t* data);
 
 		static std::streampos getFileLen(std::ifstream& file);
+		static size_t readHeader(std::ifstream& cacheReader, uint8_t* outData, size_t len, int64_t bytesLeft);
 
 		static void decompressOodle(uint8_t* inputData, size_t inputLen, uint8_t* outputData, size_t outputLen);
 		static unsigned int decompressLz(uint8_t* inputData, uint32_t inputLen, uint8_t* outputData, uint32_t outputLen);
