@@ -5,6 +5,9 @@ using namespace LotusLib;
 PackageCollection::PackageCollection(std::filesystem::path pkgDir, Game game)
     : m_packageDir(pkgDir), m_game(game)
 {
+    if ((game == Game::WARFRAME || game == Game::WARFRAME_PE) && isEnsmalleningTransition(pkgDir.string()))
+        throw UnsupportedCache("Caches from the Great Ensmallening transition (August 2020 to January 2021) are not supported: " + pkgDir.string());
+
     loadPackages();
 }
 

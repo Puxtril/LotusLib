@@ -43,4 +43,11 @@ namespace LotusLib
 
     // Good enough to identify various versions
     std::tuple<Game, std::string> gameIdentifier(const std::string& pkgDir);
+
+    // Build time as a Windows FILETIME
+    // Read from the Packages.bin/Packages.cs
+    // Returns 0 if not found
+    int64_t getCacheTimestamp(const std::string& pkgDir);
+
+    bool isEnsmalleningTransition(const std::string& pkgDir);
 };

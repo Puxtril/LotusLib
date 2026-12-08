@@ -40,6 +40,11 @@ namespace LotusLib
         PackageNotFound(const std::string& pkg);
     };
 
+    class UnsupportedCache : public LotusException {
+    public:
+        UnsupportedCache(const std::string& msg);
+    };
+
     class PackageSplitNotFound : public LotusException {
     public:
         PackageSplitNotFound(const std::string& pkg, char split);

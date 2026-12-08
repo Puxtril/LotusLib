@@ -535,3 +535,33 @@ LotusLib::gameIdentifier(const std::string& pkgDir)
     }
     return {game, std::string(buf)};
 }
+
+int64_t
+LotusLib::getCacheTimestamp(const std::string& pkgDir)
+{
+    std::ifstream tocReader(std::filesystem::path(pkgDir) / "H.Misc.toc", std::ios_base::in | std::ios_base::binary);
+    if (!tocReader.is_open())
+        return 0;
+
+    tocReader.seekg(8, std::ios_base::beg);
+
+    int64_t timestamp = 0;
+    RawTOCEntry entryBuffer;
+    while (tocReader.read((char*)&entryBuffer, sizeof(RawTOCEntry)))
+    {
+        if (std::strncmp("Packages.", entryBuffer.name, 9) == 0 && entryBuffer.timeStamp != 0)
+            timestamp = entryBuffer.timeStamp;
+    }
+
+    return timestamp;
+}
+
+bool
+LotusLib::isEnsmalleningTransition(const std::string& pkgDir)
+{
+    constexpr int64_t transitionStart = (1596240000LL + 11644473600LL) * 10000000LL; // 2020-08-01 UTC
+    constexpr int64_t transitionEnd   = (1611273600LL + 11644473600LL) * 10000000LL; // 2021-01-22 UTC
+
+    int64_t timestamp = getCacheTimestamp(pkgDir);
+    return timestamp >= transitionStart && timestamp < transitionEnd;
+}
